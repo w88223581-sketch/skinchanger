@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "skinchanger",
+  "version": "${version}",
+  "name": "Skin Changer",
+  "description": "เปลี่ยนสกิน (สูงสุด 4096), เลือกแขนเล็ก/ใหญ่, ปรับส่วนสูง 120-200 ซม.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.skinchanger.SkinChangerMod"],
+    "client": ["com.skinchanger.SkinChangerClient"]
+  },
+  "mixins": [
+    { "config": "skinchanger.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
