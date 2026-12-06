@@ -14,8 +14,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.12"
-      - run: gradle build
+      - name: Build 1.21.1
+        run: gradle build
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: skinchanger-jar
+          name: skinchanger-1.21.1
           path: build/libs/*.jar
+      - name: Build 1.20.1
+        if: always()
+        run: gradle build
+        working-directory: mc1.20.1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skinchanger-1.20.1
+          path: mc1.20.1/build/libs/*.jar
