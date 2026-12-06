@@ -21,8 +21,10 @@ public class SkinChangerClient implements ClientModInitializer {
         openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.skinchanger.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.skinchanger"));
 
-        // โหลดสกินหลังเกมพร้อมแล้ว (ต้องใช้ TextureManager)
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> SkinManager.loadSaved());
+
+        ClientPlayNetworking.registerGlobalReceiver(SkinDownPayload.ID,
+                (payload, context) -> RemoteSkins.handle(payload));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.wasPressed()) {
@@ -30,10 +32,18 @@ public class SkinChangerClient implements ClientModInitializer {
                     client.setScreen(new SkinChangerScreen());
                 }
             }
+            SkinSync.tick();
         });
 
-        // เข้าเซิร์ฟเวอร์/โลกแล้วส่งส่วนสูงที่บันทึกไว้
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> sendHeight());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            sendHeight();
+            SkinSync.uploadCurrent();
+        });
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            RemoteSkins.clearAll();
+            SkinSync.reset();
+        });
     }
 
     public static void sendHeight() {

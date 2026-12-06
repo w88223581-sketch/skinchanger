@@ -6,23 +6,29 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** โหลดสกิน PNG เองโดยไม่ผ่านตัวตรวจขนาด 64x64 ของเกม (รองรับสูงสุด 4096x4096) */
+/** โหลดสกิน PNG ของเราเอง (รองรับสูงสุด 4096x4096) */
 public final class SkinManager {
     public static final int MAX_SIZE = 4096;
     public static final Identifier SKIN_ID = Identifier.of(SkinChangerMod.MOD_ID, "custom_skin");
 
     private static boolean loaded = false;
+    private static byte[] currentBytes = null;
 
     public static boolean hasSkin() {
         return loaded;
+    }
+
+    /** ไบต์ของไฟล์ PNG ที่ใช้อยู่ (ไว้ส่งให้ผู้เล่นอื่น) */
+    public static byte[] currentBytes() {
+        return currentBytes;
     }
 
     public static Path skinsDir() {
@@ -45,10 +51,11 @@ public final class SkinManager {
         return out;
     }
 
-    /** โหลดสกินจากไฟล์ คืนค่า null ถ้าสำเร็จ หรือข้อความ error ถ้าล้มเหลว (เรียกจาก render thread เท่านั้น) */
+    /** คืนค่า null ถ้าสำเร็จ หรือข้อความ error (เรียกจาก render thread เท่านั้น) */
     public static String load(Path file) {
-        try (InputStream in = Files.newInputStream(file)) {
-            NativeImage img = NativeImage.read(in);
+        try {
+            byte[] bytes = Files.readAllBytes(file);
+            NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes));
             int w = img.getWidth();
             int h = img.getHeight();
             if (w != h || w < 64 || w > MAX_SIZE || w % 64 != 0) {
@@ -59,6 +66,7 @@ public final class SkinManager {
             tm.destroyTexture(SKIN_ID);
             tm.registerTexture(SKIN_ID, new NativeImageBackedTexture(img));
             loaded = true;
+            currentBytes = bytes;
             return null;
         } catch (Exception e) {
             return "โหลดสกินไม่สำเร็จ: " + e.getMessage();
@@ -68,15 +76,16 @@ public final class SkinManager {
     public static void clear() {
         MinecraftClient.getInstance().getTextureManager().destroyTexture(SKIN_ID);
         loaded = false;
+        currentBytes = null;
     }
 
-    /** โหลดสกินที่บันทึกไว้ใน config ตอนเริ่มเกม */
     public static void loadSaved() {
         if (Config.skinFile.isEmpty()) return;
         Path p = skinsDir().resolve(Config.skinFile);
         if (Files.exists(p)) {
             String err = load(p);
-            if (err != null) System.err.println("[SkinChanger] " + err);
+            if (err != null) SkinChangerMod.LOGGER.warn(err);
+            SkinOverride.invalidate();
         }
     }
 

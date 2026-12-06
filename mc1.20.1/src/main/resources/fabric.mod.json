@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "skinchanger",
+  "version": "${version}",
+  "name": "Skin Changer",
+  "description": "เปลี่ยนสกิน (สูงสุด 4096), เลือกแขนเล็ก/ใหญ่, ปรับส่วนสูง 120-200 ซม. (ต้องลง Pehkui), ผู้เล่นที่ลงม็อดเห็นสกินกันและกัน | by Sakiee",
+  "authors": ["Sakiee"],
+  "license": "All Rights Reserved",
+  "icon": "assets/skinchanger/icon.png",
+  "contact": { "homepage": "https://github.com/w88223581-sketch/skinchanger" },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.skinchanger.SkinChangerMod"],
+    "client": ["com.skinchanger.SkinChangerClient"]
+  },
+  "mixins": [
+    { "config": "skinchanger.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "pehkui": "*",
+    "figura": "*"
+  }
+}

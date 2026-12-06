@@ -3,10 +3,10 @@
   "id": "skinchanger",
   "version": "${version}",
   "name": "Skin Changer",
-  "description": "เปลี่ยนสกิน (สูงสุด 4096), เลือกแขนเล็ก/ใหญ่, ปรับส่วนสูง 120-200 ซม.",
+  "description": "เปลี่ยนสกิน (สูงสุด 4096), เลือกแขนเล็ก/ใหญ่, ปรับส่วนสูง 120-200 ซม., ผู้เล่นที่ลงม็อดเห็นสกินกันและกัน | by Sakiee",
   "authors": ["Sakiee"],
-  "license": "MIT",
-    "icon": "assets/skinchanger/icon.png",
+  "license": "All Rights Reserved",
+  "icon": "assets/skinchanger/icon.png",
   "contact": { "homepage": "https://github.com/w88223581-sketch/skinchanger" },
   "environment": "*",
   "entrypoints": {
@@ -21,5 +21,8 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "figura": "*"
   }
 }
